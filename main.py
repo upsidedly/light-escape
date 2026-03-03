@@ -1,10 +1,8 @@
 """
-main.py
-Entry point for Light Escape.
-A 2D exploration game where you navigate dark, procedurally generated mazes
-with a flashlight whose battery is constantly draining.
-
-Run with: python main.py
+Name: Matthew Williams, Jevaughani Lee, Chelsea Cunningham, Tyler Falconer, and Josiah Bennett
+Program Name: Loan Calculator
+Description: Determines monthly payments for a loan based on item information and loan details.
+Date: 12/02/2026
 """
 
 import sys
