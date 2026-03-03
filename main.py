@@ -12,6 +12,15 @@ from settings import SCREEN_WIDTH, SCREEN_HEIGHT, FPS, GAME_TITLE, MAX_LEVEL
 from game import Game
 from menus import MainMenu, LevelSelect, ModeSelect, PauseMenu, GameOverScreen
 
+# Variable declarations (module-level)
+STATE_MAIN_MENU    = ""
+STATE_LEVEL_SELECT = ""
+STATE_MODE_SELECT  = ""
+STATE_PLAYING      = ""
+STATE_PAUSED       = ""
+STATE_DYING        = ""
+STATE_GAME_OVER    = ""
+STATE_GAME_WON     = ""
 
 # Game state identifiers
 STATE_MAIN_MENU    = "main_menu"
@@ -26,6 +35,38 @@ STATE_GAME_WON     = "game_won"
 
 def main():
     """Top level game loop and state machine."""
+
+    # Variable declarations
+    screen         = None
+    clock          = None
+    is_fullscreen  = False
+    main_menu      = None
+    level_select   = None
+    mode_select    = None
+    pause_menu     = None
+    game_over      = None
+    current_state  = ""
+    game           = None
+    selected_mode  = ""
+    slide_timer    = 0.0
+    slide_duration = 0.0
+    running        = True
+    dt             = 0.0
+    events         = None
+    ev             = None
+    obj            = None
+    action         = None
+    result         = None
+    done           = False
+    won            = False
+    slide_progress = 0.0
+    eased          = 0.0
+    sw             = 0
+    sh             = 0
+    temp           = None
+    old_screen     = None
+    offset_y       = 0
+    next_lvl       = 0
 
     # Pygame setup
     pygame.init()
@@ -43,10 +84,10 @@ def main():
 
     # State variables
     current_state  = STATE_MAIN_MENU
-    game: Game | None = None     # active Game instance (None until play starts)
-    selected_mode  = "normal"    # carries through from mode select to play
-    slide_timer    = 0.0         # tracks the slide-in transition for game over
-    slide_duration = 0.8         # seconds for the overlay to slide in
+    game           = None
+    selected_mode  = "normal"
+    slide_timer    = 0.0
+    slide_duration = 0.8
 
     running = True
 
@@ -59,6 +100,7 @@ def main():
         for ev in events:
             if ev.type == pygame.QUIT:
                 running = False
+            # endif
 
             # F11 toggles fullscreen
             if ev.type == pygame.KEYDOWN and ev.key == pygame.K_F11:
@@ -68,12 +110,16 @@ def main():
                 else:
                     screen = pygame.display.set_mode(
                         (SCREEN_WIDTH, SCREEN_HEIGHT), pygame.RESIZABLE)
+                # endif
                 # Propagate new surface to all objects
                 for obj in (main_menu, level_select, mode_select,
                             pause_menu, game_over):
                     obj.screen = screen
+                # endfor
                 if game is not None:
                     game.screen = screen
+                # endif
+            # endif
 
             # Handle window resize
             if ev.type == pygame.VIDEORESIZE and not is_fullscreen:
@@ -82,8 +128,12 @@ def main():
                 for obj in (main_menu, level_select, mode_select,
                             pause_menu, game_over):
                     obj.screen = screen
+                # endfor
                 if game is not None:
                     game.screen = screen
+                # endif
+            # endif
+        # endfor
 
         # Main menu state
         if current_state == STATE_MAIN_MENU:
@@ -99,6 +149,7 @@ def main():
                 current_state = STATE_MODE_SELECT
             elif action == "quit":
                 running = False
+            # endif
 
         # Level select state
         elif current_state == STATE_LEVEL_SELECT:
@@ -110,6 +161,7 @@ def main():
                 # action is an integer level number
                 game = Game(screen, level=action, mode=selected_mode)
                 current_state = STATE_PLAYING
+            # endif
 
         # Mode select state
         elif current_state == STATE_MODE_SELECT:
@@ -121,6 +173,7 @@ def main():
                 selected_mode = action
                 game = Game(screen, level=1, mode=selected_mode)
                 current_state = STATE_PLAYING
+            # endif
 
         # Playing state
         elif current_state == STATE_PLAYING:
@@ -128,6 +181,8 @@ def main():
             for ev in events:
                 if ev.type == pygame.KEYDOWN and ev.key == pygame.K_ESCAPE:
                     current_state = STATE_PAUSED
+                # endif
+            # endfor
 
             if current_state == STATE_PLAYING:  # still playing?
                 result = game.update(dt, events)
@@ -138,6 +193,8 @@ def main():
                 elif result == "lost":
                     game.start_death()
                     current_state = STATE_DYING
+                # endif
+            # endif
 
         # Death animation state
         elif current_state == STATE_DYING:
@@ -146,6 +203,7 @@ def main():
             if done:
                 slide_timer = 0.0
                 current_state = STATE_GAME_OVER
+            # endif
 
         # Paused state
         elif current_state == STATE_PAUSED:
@@ -159,6 +217,7 @@ def main():
                 current_state = STATE_PLAYING
             elif action == "menu":
                 current_state = STATE_MAIN_MENU
+            # endif
 
         # Game over / won state
         elif current_state in (STATE_GAME_OVER, STATE_GAME_WON):
@@ -199,9 +258,13 @@ def main():
                     current_state = STATE_PLAYING
                 elif action == "menu":
                     current_state = STATE_MAIN_MENU
+                # endif
+            # endif
+        # endif
 
         # Flip display
         pygame.display.flip()
+    # endwhile
 
     pygame.quit()
     sys.exit()

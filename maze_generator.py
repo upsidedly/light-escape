@@ -11,6 +11,13 @@ are walls or passages carved between rooms.
 
 import random
 
+# Variable declarations (module-level)
+WALL       = 0
+FLOOR      = 0
+BATTERY    = 0
+EXIT_CELL  = 0
+START_CELL = 0
+
 # Cell type constants
 WALL       = 0
 FLOOR      = 1
@@ -32,8 +39,50 @@ def generate_maze(rooms_wide, rooms_tall, battery_count=5, seed=None):
         grid, start_pos, exit_pos, battery_positions
     """
 
+    # Variable declarations
+    grid_height       = 0
+    grid_width        = 0
+    grid              = None
+    visited           = None
+    stack             = None
+    directions        = None
+    gr                = 0
+    gc                = 0
+    cur_row           = 0
+    cur_col           = 0
+    neighbours        = None
+    dr                = 0
+    dc                = 0
+    nr                = 0
+    nc                = 0
+    next_row          = 0
+    next_col          = 0
+    cur_gr            = 0
+    cur_gc            = 0
+    wall_gr           = 0
+    wall_gc           = 0
+    next_gr           = 0
+    next_gc           = 0
+    num_rooms         = 0
+    room_w            = 0
+    room_h            = 0
+    top               = 0
+    left              = 0
+    r                 = 0
+    c                 = 0
+    start_pos         = None
+    exit_pos          = None
+    floor_cells       = None
+    manhattan         = 0
+    actual_count      = 0
+    battery_positions = None
+    br                = 0
+    bc                = 0
+    i                 = 0
+
     if seed is not None:
         random.seed(seed)
+    # endif
 
     grid_height = 2 * rooms_tall + 1
     grid_width  = 2 * rooms_wide + 1
@@ -65,6 +114,8 @@ def generate_maze(rooms_wide, rooms_tall, battery_count=5, seed=None):
             nr, nc = cur_row + dr, cur_col + dc
             if 0 <= nr < rooms_tall and 0 <= nc < rooms_wide and not visited[nr][nc]:
                 neighbours.append((nr, nc, dr, dc))
+            # endif
+        # endfor
 
         if neighbours:
             # Pick a random neighbour and carve a passage to it
@@ -83,6 +134,8 @@ def generate_maze(rooms_wide, rooms_tall, battery_count=5, seed=None):
             stack.append((next_row, next_col))
         else:
             stack.pop()  # backtrack
+        # endif
+    # endwhile
 
     # Carve open rooms to break up the corridor feel.
     # We pick random spots and clear rectangular areas of walls,
@@ -103,6 +156,11 @@ def generate_maze(rooms_wide, rooms_tall, battery_count=5, seed=None):
                 if 1 <= r < grid_height - 1 and 1 <= c < grid_width - 1:
                     if grid[r][c] == WALL:
                         grid[r][c] = FLOOR
+                    # endif
+                # endif
+            # endfor
+        # endfor
+    # endfor
 
     # Place start and exit
     start_pos = room_to_grid(0, 0)
@@ -119,6 +177,10 @@ def generate_maze(rooms_wide, rooms_tall, battery_count=5, seed=None):
                 manhattan = abs(r - start_pos[0]) + abs(c - start_pos[1])
                 if manhattan > 6:  # not right next to spawn
                     floor_cells.append((r, c))
+                # endif
+            # endif
+        # endfor
+    # endfor
 
     random.shuffle(floor_cells)
     actual_count = min(battery_count, len(floor_cells))
@@ -128,5 +190,6 @@ def generate_maze(rooms_wide, rooms_tall, battery_count=5, seed=None):
         br, bc = floor_cells[i]
         grid[br][bc] = BATTERY
         battery_positions.append((br, bc))
+    # endfor
 
     return grid, start_pos, exit_pos, battery_positions

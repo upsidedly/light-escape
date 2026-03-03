@@ -4,6 +4,41 @@ Central config for all game parameters.
 Change values here to tweak gameplay balance and visuals.
 """
 
+# Variable declarations (module-level)
+SCREEN_WIDTH  = 0
+SCREEN_HEIGHT = 0
+FPS           = 0
+GAME_TITLE    = ""
+TILE_SIZE     = 0
+BLACK         = (0, 0, 0)
+WHITE         = (0, 0, 0)
+DARK_GRAY     = (0, 0, 0)
+GRAY          = (0, 0, 0)
+YELLOW        = (0, 0, 0)
+GREEN         = (0, 0, 0)
+RED           = (0, 0, 0)
+ORANGE        = (0, 0, 0)
+WALL_COLOR      = (0, 0, 0)
+FLOOR_COLOR     = (0, 0, 0)
+PLAYER_COLOR    = (0, 0, 0)
+BATTERY_COLOR   = (0, 0, 0)
+EXIT_COLOR      = (0, 0, 0)
+ENEMY_EYE_COLOR = (0, 0, 0)
+PLAYER_RADIUS = 0
+PLAYER_SPEED  = 0.0
+FLASHLIGHT_RANGE     = 0
+FLASHLIGHT_SPREAD    = 0
+FLASHLIGHT_RAY_COUNT = 0
+AMBIENT_LIGHT_RADIUS = 0
+DARKNESS_ALPHA       = 0
+MAX_BATTERY           = 0.0
+BASE_BATTERY_DRAIN    = 0.0
+BATTERY_PICKUP_AMOUNT = 0.0
+ENEMY_BASE_SPEED      = 0.0
+ENEMY_SPEED_INCREASE  = 0.0
+ENEMY_PATH_UPDATE_SEC = 0.0
+MAX_LEVEL = 0
+
 # Display
 SCREEN_WIDTH  = 1024
 SCREEN_HEIGHT = 768
@@ -59,6 +94,12 @@ MAX_LEVEL = 10
 def get_level_settings(level):
     """Return maze size, battery count and drain rate for a given level (1-10).
     Higher levels = bigger maze, fewer batteries, faster drain."""
+
+    # Variable declarations
+    maze_width    = 0
+    maze_height   = 0
+    battery_count = 0
+    drain_rate    = 0.0
 
     maze_width    = 8 + level * 2               # rooms wide: 10 to 28
     maze_height   = 8 + level * 2               # rooms tall: 10 to 28
